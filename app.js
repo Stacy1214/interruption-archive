@@ -4,6 +4,24 @@
   (window.CARDS || []).forEach(function (c) { CARDS[c.no] = c; });
 
   var views = ['home', 'case'];
+
+  // Wording for the pop-up box: story cards vs. signal cards
+  var WORDS = {
+    story: {
+      button: 'Tell your story',
+      hint: 'Did this card remind you of an interruption of your own? Write it down here.',
+      placeholder: 'Type your story…',
+      label: 'Your story',
+      thanks: 'Thanks for sharing! Your story is saved.'
+    },
+    signal: {
+      button: 'Share your signal',
+      hint: 'Do you have your own way of showing you don’t want to be disturbed? Upload a photo of it and tell us how it works.',
+      placeholder: 'Describe your signal…',
+      label: 'Your signal',
+      thanks: 'Thanks for sharing! Your signal is saved.'
+    }
+  };
   var visit = null; // one visit = one person looking at one card = one row in the sheet
 
   function show(v) {
@@ -54,6 +72,13 @@
     $('submit').textContent = 'Submit';
     clearPhoto();
     $('photoBox').classList.toggle('hide', !c.signal);
+    // Signal cards ask for a signal (with an optional photo) instead of a story
+    var w = c.signal ? WORDS.signal : WORDS.story;
+    $('toStory').textContent = w.button;
+    $('storyTitle').textContent = w.button;
+    $('storyHint').textContent = w.hint;
+    $('text').placeholder = w.placeholder;
+    $('text').setAttribute('aria-label', w.label);
 
     $('cTitle').textContent = c.title;
     $('cNo').textContent = 'No. ' + String(n).padStart(2, '0');
@@ -200,7 +225,7 @@
     visit.story = s || null;
     send(!photoSent); // the photo is uploaded once; editing the text later only updates the text
     if (photoData) photoSent = true;
-    $('sent').textContent = 'Thanks for sharing! Your story is saved.';
+    $('sent').textContent = (CARDS[visit.card].signal ? WORDS.signal : WORDS.story).thanks;
     $('submit').textContent = 'Update';
   });
 
