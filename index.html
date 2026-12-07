@@ -31,11 +31,9 @@
   <div class="panel zz">
     <article class="col">
       <div class="top">
-        <div>
-          <h2 id="cTitle"></h2>
-          <p class="meta" id="cMeta"></p>
-        </div>
+        <h2 id="cTitle"></h2>
         <span class="no" id="cNo"></span>
+        <p class="meta" id="cMeta"></p>
       </div>
 
       <p class="story" id="cStory"></p>
@@ -81,7 +79,20 @@
     <button class="close" id="closeStory" aria-label="Close">×</button>
     <h3 id="storyTitle">Tell your story</h3>
     <p class="hint">Did this card remind you of an interruption of your own? Write it down here.</p>
-    <textarea id="text" placeholder="Type your story…" aria-label="Your story"></textarea>
+    <div class="composer">
+      <textarea id="text" placeholder="Type your story…" aria-label="Your story"></textarea>
+      <!-- Signal cards only: a small square inside the box to add a photo -->
+      <div class="tiles hide" id="photoBox">
+        <label class="tile add" id="pick" title="Add a photo">
+          <input type="file" id="photoIn" accept="image/*" aria-label="Add a photo">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/></svg>
+        </label>
+        <div class="tile thumb hide" id="preview">
+          <img id="photoImg" alt="Your photo">
+          <button type="button" class="remove" id="removePhoto" aria-label="Remove photo">×</button>
+        </div>
+      </div>
+    </div>
     <div class="row">
       <p class="sent" id="sent" role="status"></p>
       <button class="btn pink" id="submit">Submit</button>

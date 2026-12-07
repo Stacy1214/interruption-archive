@@ -17,7 +17,7 @@
   }
 
   /* ---------- Send data to Google Sheets ---------- */
-  function send() {
+  function send(withPhoto) {
     var data = {
       visitId: visit.id,
       card: visit.card,
@@ -26,7 +26,8 @@
       signal: visit.signal,
       story: visit.story
     };
-    if (!window.SCRIPT_URL) { console.log('[test mode, not saved]', data); return; }
+    if (withPhoto && photoData) data.photo = photoData;
+    if (!window.SCRIPT_URL) { console.log('[test mode, not saved]', data.photo ? Object.assign({}, data, { photo: '(image ' + Math.round(data.photo.length / 1024) + ' KB)' }) : data); return; }
     fetch(window.SCRIPT_URL, {
       method: 'POST',
       mode: 'no-cors',
@@ -51,6 +52,8 @@
     $('text').value = '';
     $('sent').textContent = '';
     $('submit').textContent = 'Submit';
+    clearPhoto();
+    $('photoBox').classList.toggle('hide', !c.signal);
 
     $('cTitle').textContent = c.title;
     $('cNo').textContent = 'No. ' + String(n).padStart(2, '0');
@@ -157,11 +160,46 @@
   $('text').addEventListener('input', function () {
     if (visit && visit.story && $('text').value.trim() !== visit.story) $('sent').textContent = '';
   });
+  /* ---------- Photo (signal cards) ----------
+     Shrunk in the browser before sending, so uploads stay small and fast. */
+  var photoData = null, photoSent = false;
+  function clearPhoto() {
+    photoData = null; photoSent = false;
+    $('photoIn').value = '';
+    $('photoImg').removeAttribute('src');
+    $('preview').classList.add('hide');
+    $('pick').classList.remove('hide');
+  }
+  $('photoIn').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var img = new Image();
+    var url = URL.createObjectURL(f);
+    img.onload = function () {
+      var max = 1600, w = img.naturalWidth, h = img.naturalHeight;
+      var k = Math.min(1, max / Math.max(w, h));
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      photoData = cv.toDataURL('image/jpeg', 0.82);
+      photoSent = false;
+      $('photoImg').src = photoData;
+      $('preview').classList.remove('hide');
+      $('pick').classList.add('hide');
+      $('sent').textContent = '';
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); $('sent').textContent = 'This file can’t be opened. Please choose a photo.'; };
+    img.src = url;
+  });
+  $('removePhoto').addEventListener('click', function () { clearPhoto(); $('sent').textContent = ''; });
+
   $('submit').addEventListener('click', function () {
     var s = $('text').value.trim();
-    if (!s) { $('text').focus(); return; }
-    visit.story = s;
-    send(); // same visit, so editing and submitting again updates the same row
+    if (!s && !photoData) { $('text').focus(); return; }
+    visit.story = s || null;
+    send(!photoSent); // the photo is uploaded once; editing the text later only updates the text
+    if (photoData) photoSent = true;
     $('sent').textContent = 'Thanks for sharing! Your story is saved.';
     $('submit').textContent = 'Update';
   });

@@ -46,9 +46,10 @@ h3{font-size:clamp(28px,3.4vw,36px)}
 
 /* Case page: one column, top to bottom */
 .col{max-width:1240px;margin:0 auto;display:grid;gap:clamp(22px,3vw,32px)}
-.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
-.top>div{flex:1}
-.no{flex:none;font-size:22px;opacity:.75;white-space:nowrap;padding-top:6px}
+.top{display:grid;grid-template-columns:1fr auto;grid-template-areas:"title no" "meta meta";column-gap:16px;align-items:start}
+.top h2{grid-area:title}
+.top .meta{grid-area:meta}
+.no{grid-area:no;font-size:22px;opacity:.75;white-space:nowrap;padding-top:6px}
 .meta{font-size:clamp(21px,2vw,25px);margin:8px 0 0;opacity:.85}
 .story{margin:0;white-space:pre-line;font-size:clamp(20px,1.8vw,23px)}
 .video{aspect-ratio:16/9;background:var(--paper);border:2.5px dashed var(--ink);border-radius:14px;display:grid;place-items:center;text-align:center;padding:16px;overflow:hidden}
@@ -84,6 +85,18 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;background:var(--yell
 .modal h3{padding-right:40px}
 .hint{margin:0;font-size:19px}
 .modal textarea{width:100%;min-height:200px;resize:vertical;border:2.5px solid var(--ink);border-radius:12px;background:var(--paper);padding:14px;font-size:20px}
+/* Story box: text area with a small photo square inside the same frame */
+.composer{border:2.5px solid var(--ink);border-radius:12px;background:var(--paper)}
+.composer:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.modal .composer textarea{border:0;background:transparent;border-radius:12px;resize:none;outline:none;display:block}
+.tiles{display:flex;gap:10px;padding:0 12px 12px}
+.tile{position:relative;width:72px;height:72px;flex:none;border-radius:10px}
+.tile.add{display:grid;place-items:center;border:2px dashed rgba(42,31,61,.55);cursor:pointer;color:var(--ink);opacity:.8;transition:background .15s,opacity .15s}
+.tile.add:hover{background:#fff;opacity:1}
+.tile.add:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.tile.add input{position:absolute;width:1px;height:1px;opacity:0}
+.tile.thumb img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:2px solid var(--ink);display:block}
+.remove{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;background:var(--yellow);font-size:17px;line-height:1;cursor:pointer;padding:0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .sent{margin:0;font-size:19px;flex:1}
 
@@ -97,6 +110,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;background:var(--yell
   /* 1. Smaller title text, same words */
   h1{font-size:clamp(28px,8.4vw,40px)}
   .lead{font-size:20px}
+
+  /* Case page on phones: one-line title, number on the place/source line, tighter story */
+  .top{grid-template-areas:"title title" "meta no";align-items:baseline}
+  .top h2{font-size:28px}
+  .no{font-size:18px;padding-top:0}
+  .meta{font-size:19px}
+  .story{font-size:17px;line-height:1.4}
 
   /* 3. Thinner orange frame, more room for content */
   .page{padding:8px}
