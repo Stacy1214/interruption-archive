@@ -88,8 +88,23 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;background:var(--yell
 .sent{margin:0;font-size:19px;flex:1}
 
 /* Phones */
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 @media(max-width:600px){
   .actions .btn{flex:1 1 100%}
   .find{width:100%}
   .find input,.find .btn{flex:1 1 100%}
+
+  /* 1. Smaller title text, same words */
+  h1{font-size:clamp(28px,8.4vw,40px)}
+  .lead{font-size:20px}
+
+  /* 3. Thinner orange frame, more room for content */
+  .page{padding:8px}
+  .panel{min-height:calc(100vh - 16px);padding:34px 20px}
+
+  /* 2. Story box slides up from the bottom, full width */
+  .overlay{place-items:end stretch;padding:0}
+  .modal{width:100%;max-height:88vh;max-height:88dvh;border-radius:20px 20px 0 0;border-bottom:0;box-shadow:none;padding:26px 20px calc(20px + env(safe-area-inset-bottom));animation:sheetUp .25s ease-out}
+  .modal textarea{min-height:150px}
+  .row .btn{flex:1 1 100%}
 }

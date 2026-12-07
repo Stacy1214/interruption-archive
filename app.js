@@ -81,6 +81,7 @@
     $('saved').classList.remove('on');
 
     show('case');
+    setBubble(); // position the % label now that the slider is visible
     return true;
   }
 
@@ -170,7 +171,8 @@
     document.querySelectorAll('.zz').forEach(function (el) {
       var w = el.offsetWidth, h = el.offsetHeight;
       if (!w) return;
-      var s = 14, d = 9, pts = [];
+      var small = window.innerWidth <= 600;
+      var s = small ? 10 : 14, d = small ? 6 : 9, pts = []; // finer teeth on phones
       // Even counts so every edge starts and ends on a point: all 4 corners look the same
       var nx = Math.max(4, 2 * Math.round(w / s / 2)), ny = Math.max(4, 2 * Math.round(h / s / 2));
       var sx = w / nx, sy = h / ny, i, j;
