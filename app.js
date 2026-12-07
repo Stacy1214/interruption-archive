@@ -3,7 +3,7 @@
   var CARDS = {};
   (window.CARDS || []).forEach(function (c) { CARDS[c.no] = c; });
 
-  var views = ['home', 'case', 'write', 'thanks'];
+  var views = ['home', 'case'];
   var visit = null; // one visit = one person looking at one card = one row in the sheet
 
   function show(v) {
@@ -47,6 +47,10 @@
     var c = CARDS[n];
     if (!c) return false;
     visit = { id: newId(), card: n, goodBad: null, severity: null, signal: null, story: null };
+    // New card = fresh story box
+    $('text').value = '';
+    $('sent').textContent = '';
+    $('submit').textContent = 'Submit';
 
     $('cTitle').textContent = c.title;
     $('cNo').textContent = 'No. ' + String(n).padStart(2, '0');
@@ -123,26 +127,42 @@
 
   /* ---------- Navigation ---------- */
   function goHome() {
+    closeStory();
     $('num').value = '';
     $('err').textContent = '';
     show('home');
     setTimeout(function () { $('num').focus(); }, 50);
   }
   $('another').addEventListener('click', goHome);
-  $('another2').addEventListener('click', goHome);
 
-  $('toStory').addEventListener('click', function () {
-    $('text').value = '';
-    show('write');
-    setTimeout(function () { $('text').focus(); }, 50);
+  /* ---------- Tell your story pop-up ----------
+     Closing only hides the box; the text stays until the visitor opens another card. */
+  function openStory() {
+    $('storyBox').classList.remove('hide');
+    document.body.classList.add('locked');
+    setTimeout(function () { $('text').focus(); }, 30);
+  }
+  function closeStory() {
+    if ($('storyBox').classList.contains('hide')) return;
+    $('storyBox').classList.add('hide');
+    document.body.classList.remove('locked');
+    $('toStory').focus();
+  }
+  $('toStory').addEventListener('click', openStory);
+  $('closeStory').addEventListener('click', closeStory);
+  $('storyBox').addEventListener('click', function (e) { if (e.target === this) closeStory(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeStory(); });
+
+  $('text').addEventListener('input', function () {
+    if (visit && visit.story && $('text').value.trim() !== visit.story) $('sent').textContent = '';
   });
-  $('back').addEventListener('click', function () { show('case'); setBubble(); });
   $('submit').addEventListener('click', function () {
     var s = $('text').value.trim();
     if (!s) { $('text').focus(); return; }
     visit.story = s;
-    send();
-    show('thanks');
+    send(); // same visit, so editing and submitting again updates the same row
+    $('sent').textContent = 'Thanks for sharing! Your story is saved.';
+    $('submit').textContent = 'Update';
   });
 
   /* ---------- Zigzag edges like the printed cards ---------- */

@@ -12,90 +12,82 @@
 <body>
 
 <!-- 1. Enter a card number -->
-<section id="home" class="card small">
+<section id="home" class="page">
   <div class="panel zz">
-    <h1>Welcome to the Interruption Archive</h1>
-    <p class="lead">Pick a card from the box and type its number to see the story behind it.</p>
-    <form class="find" id="findForm">
-      <input id="num" inputmode="numeric" autocomplete="off" placeholder="e.g. 11" aria-label="Card number">
-      <button class="btn" type="submit">Go</button>
-    </form>
-    <p class="err" id="err" role="alert"></p>
+    <div class="hero">
+      <h1>Welcome to the<br>Interruption Archive</h1>
+      <p class="lead">Enter the number in the bottom-right corner of your card to watch its video and share what you think.</p>
+      <form class="find" id="findForm">
+        <input id="num" inputmode="numeric" autocomplete="off" placeholder="e.g. 11" aria-label="Card number">
+        <button class="btn" type="submit">Go</button>
+      </form>
+      <p class="err" id="err" role="alert"></p>
+    </div>
   </div>
 </section>
 
-<!-- 2. Case page -->
-<section id="case" class="card hide">
+<!-- 2. Case page: title, meta, story, video, votes -->
+<section id="case" class="page hide">
   <div class="panel zz">
-    <div class="top">
-      <div>
-        <h2 id="cTitle"></h2>
-        <p class="meta" id="cMeta"></p>
+    <article class="col">
+      <div class="top">
+        <div>
+          <h2 id="cTitle"></h2>
+          <p class="meta" id="cMeta"></p>
+        </div>
+        <span class="no" id="cNo"></span>
       </div>
-      <span class="no" id="cNo"></span>
-    </div>
 
-    <div class="grid">
       <p class="story" id="cStory"></p>
-      <div>
-        <div class="video" id="cVideo"></div>
+      <div class="video" id="cVideo"></div>
 
-        <!-- For interruption cards -->
-        <div class="votes" id="voteInt">
-          <p class="q">Is this a good or a bad interruption?</p>
-          <div class="choice" id="goodBad">
-            <button type="button" class="opt" data-v="Good">Good</button>
-            <button type="button" class="opt" data-v="Bad">Bad</button>
-          </div>
-          <p class="q">How disruptive is it?</p>
-          <div class="range">
-            <output id="sevOut" class="bubble">50%</output>
-            <input type="range" id="sev" min="0" max="100" value="50" aria-label="How disruptive, from mild to severe">
-            <div class="ends"><span>Mild</span><span>Severe</span></div>
-          </div>
+      <!-- For interruption cards -->
+      <div class="votes" id="voteInt">
+        <p class="q">Is this a good or a bad interruption?</p>
+        <div class="choice" id="goodBad">
+          <button type="button" class="opt" data-v="Good">Good</button>
+          <button type="button" class="opt" data-v="Bad">Bad</button>
         </div>
-
-        <!-- For signal cards -->
-        <div class="votes hide" id="voteSig">
-          <p class="q">Would this signal work for you?</p>
-          <div class="choice" id="sigWorks">
-            <button type="button" class="opt" data-v="Yes">Yes</button>
-            <button type="button" class="opt" data-v="No">No</button>
-          </div>
+        <p class="q">How disruptive is it?</p>
+        <div class="range">
+          <output id="sevOut" class="bubble">50%</output>
+          <input type="range" id="sev" min="0" max="100" value="50" aria-label="How disruptive, from mild to severe">
+          <div class="ends"><span>Mild</span><span>Severe</span></div>
         </div>
-
-        <p class="saved" id="saved">Saved ✓</p>
       </div>
-    </div>
 
-    <div class="actions">
-      <button class="btn pink" id="toStory">Tell your story</button>
-      <button class="btn" id="another">Go to another card</button>
-    </div>
+      <!-- For signal cards -->
+      <div class="votes hide" id="voteSig">
+        <p class="q">Would this signal work for you?</p>
+        <div class="choice" id="sigWorks">
+          <button type="button" class="opt" data-v="Yes">Yes</button>
+          <button type="button" class="opt" data-v="No">No</button>
+        </div>
+      </div>
+
+      <p class="saved" id="saved">Saved ✓</p>
+
+      <div class="actions">
+        <button class="btn pink" id="toStory">Tell your story</button>
+        <button class="btn" id="another">Go to another card</button>
+      </div>
+    </article>
   </div>
 </section>
 
-<!-- 3. Tell your story -->
-<section id="write" class="card small hide">
-  <div class="panel zz">
-    <h2>Tell your story</h2>
-    <p class="lead left">Did this card remind you of an interruption of your own? Write it down here.</p>
+<!-- 3. Tell your story: pop-up box on the case page -->
+<div class="overlay hide" id="storyBox">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
+    <button class="close" id="closeStory" aria-label="Close">×</button>
+    <h3 id="storyTitle">Tell your story</h3>
+    <p class="hint">Did this card remind you of an interruption of your own? Write it down here.</p>
     <textarea id="text" placeholder="Type your story…" aria-label="Your story"></textarea>
     <div class="row">
-      <button class="link" id="back">← Back to the card</button>
+      <p class="sent" id="sent" role="status"></p>
       <button class="btn pink" id="submit">Submit</button>
     </div>
   </div>
-</section>
-
-<!-- 4. Thanks -->
-<section id="thanks" class="card small hide">
-  <div class="panel zz center">
-    <h2>Thanks for sharing!</h2>
-    <p class="lead">Your story has been added to the archive. It may become a new card in the box.</p>
-    <button class="btn" id="another2">Go to another card</button>
-  </div>
-</section>
+</div>
 
 <script src="config.js"></script>
 <script src="cards.js"></script>
