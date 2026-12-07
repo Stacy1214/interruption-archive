@@ -171,7 +171,8 @@
       var w = el.offsetWidth, h = el.offsetHeight;
       if (!w) return;
       var s = 14, d = 9, pts = [];
-      var nx = Math.max(4, Math.round(w / s)), ny = Math.max(4, Math.round(h / s));
+      // Even counts so every edge starts and ends on a point: all 4 corners look the same
+      var nx = Math.max(4, 2 * Math.round(w / s / 2)), ny = Math.max(4, 2 * Math.round(h / s / 2));
       var sx = w / nx, sy = h / ny, i, j;
       for (i = 0; i <= nx; i++) pts.push([i * sx, i % 2 ? d : 0]);
       for (j = 1; j <= ny; j++) pts.push([j % 2 ? w - d : w, j * sy]);
