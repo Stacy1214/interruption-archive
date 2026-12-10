@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interruption Archive</title>
+<meta name="claude:search" content="A small companion page for a physical card archive of everyday interruption stories. Visitors type the number printed on a card and watch that card's short video. Cream paper look with a pink zigzag border and handwritten lettering, like a postcard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, handmade, quiet — a postcard, not an app
+   IDEA: the page is one of the archive's own cards: cream paper, pink zigzag edge
+   PICTURE: the card itself; later the video fills it
+   COLOUR and TYPE: cream #EEE5C4, pink #EC8199, plum ink #2B1D3A; Patrick Hand throughout
+   LAYOUT: one centered card, number input then video, stacks naturally on a phone */
+:root{color-scheme:light;--pink:#EC8199;--cream:#EEE5C4;--ink:#2B1D3A;--soft:#6b5a72}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--pink);color:var(--ink);font:20px/1.4 "Patrick Hand",ui-rounded,"Comic Sans MS",system-ui,sans-serif;display:grid;place-items:center;padding:clamp(14px,4vw,40px);min-height:100svh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.card{--t:14px;width:min(640px,100%);background:var(--cream);padding:clamp(28px,6vw,52px) clamp(22px,6vw,52px);
+ clip-path:polygon(var(--zz));position:relative}
+h1{font-size:clamp(32px,7vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 26px;color:var(--soft)}
+form{display:flex;gap:12px;flex-wrap:wrap}
+input{flex:1 1 160px;font:inherit;font-size:24px;color:var(--ink);background:#fffaf0;border:2px solid var(--ink);border-radius:12px;padding:10px 16px;min-height:52px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button{font:inherit;font-size:22px;background:var(--pink);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:10px 22px;min-height:52px;cursor:pointer}
+button:active{transform:translateY(1px)}
+.msg{min-height:1.4em;margin:12px 0 0;color:#b8325a}
+.num{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--pink);font-size:26px;margin-right:12px;vertical-align:middle}
+.head{display:flex;align-items:center;margin-bottom:16px;font-size:24px}
+.frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.note{color:var(--soft);margin:0}
+.hide{display:none}
+</style>
+<main class="card" id="card">
+  <section id="find">
+    <h1>Interruption Archive</h1>
+    <p class="sub">Enter the number in the bottom-right corner of your card.</p>
+    <form id="form" autocomplete="off">
+      <input id="n" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="e.g. 12" aria-label="Card number">
+      <button type="submit">Watch</button>
+    </form>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+  <section id="watch" class="hide">
+    <div class="head"><span class="num" id="badge"></span><span>Card <span id="cardno"></span></span></div>
+    <div class="frame" id="yt"><iframe id="player" title="Card video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <p class="note hide" id="none">This card doesn’t have a video yet.</p>
+    <div class="row">
+      <p class="note">Please put the card back where you found it.</p>
+      <button type="button" id="back">Another card</button>
+    </div>
+  </section>
+</main>
+<script>
+{
+// Card number → YouTube video ID (the part after "v=" in the YouTube link)
+const VIDEOS = {
+  11: 'pAYourA8dtI',
+  30: 'b66jXYk705Q',
+  31: 'WVDA9aoHvUc',
+  33: 'CaxLahKNOOw',
+};
+
+const $ = id => document.getElementById(id);
+const card = $('card'), find = $('find'), watch = $('watch'), yt = $('yt'), player = $('player');
+
+// zigzag edge, rebuilt to the card's real size
+function zigzag(){
+  const W = card.offsetWidth, H = card.offsetHeight, d = 10, step = 28, p = [];
+  const nx = Math.max(2, Math.round(W/step)), ny = Math.max(2, Math.round(H/step));
+  for(let i=0;i<=nx*2;i++) p.push([i*W/(nx*2), i%2?d:0]);
+  for(let i=1;i<=ny*2;i++) p.push([i%2?W-d:W, i*H/(ny*2)]);
+  for(let i=1;i<=nx*2;i++) p.push([W-i*W/(nx*2), i%2?H-d:H]);
+  for(let i=1;i<ny*2;i++) p.push([i%2?d:0, H-i*H/(ny*2)]);
+  card.style.setProperty('--zz', p.map(([x,y])=>`${x.toFixed(1)}px ${y.toFixed(1)}px`).join(','));
+}
+const ro = new ResizeObserver(zigzag); ro.observe(card);
+
+function show(n){
+  const id = VIDEOS[n];
+  $('badge').textContent = n; $('cardno').textContent = n;
+  $('none').classList.toggle('hide', !!id);
+  yt.classList.toggle('hide', !id);
+  player.src = id ? 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&playsinline=1' : 'about:blank';
+  find.classList.add('hide'); watch.classList.remove('hide');
+  location.hash = 'card-' + n;
+}
+function reset(){
+  player.src = 'about:blank'; watch.classList.add('hide'); find.classList.remove('hide');
+  $('n').value = ''; $('msg').textContent = '';
+  history.replaceState(null,'',location.pathname + location.search);
+  $('n').focus();
+}
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = parseInt($('n').value.trim(), 10);
+  if(!n || n < 1){ $('msg').textContent = 'Please type the number on your card.'; return; }
+  show(n);
+});
+$('back').addEventListener('click', reset);
+const m = location.hash.match(/^#card-(\d+)$/); if(m) show(parseInt(m[1],10));
+}
+</script>
+</body>
