@@ -42,16 +42,19 @@
       <!-- For interruption cards -->
       <div class="votes" id="voteInt">
         <p class="q">Is this a good or a bad interruption?</p>
-        <div class="choice" id="goodBad">
-          <button type="button" class="opt" data-v="Good">Good</button>
-          <button type="button" class="opt" data-v="Bad">Bad</button>
+        <div class="range">
+          <input type="range" id="gb" min="0" max="100" step="25" value="50" aria-label="From good to bad">
+          <div class="ticks" aria-hidden="true"><span style="--k:0">0</span><span style="--k:.25">25</span><span style="--k:.5">50</span><span style="--k:.75">75</span><span style="--k:1">100</span></div>
+          <div class="ends"><span>Good</span><span>Bad</span></div>
         </div>
         <p class="q">How disruptive is it?</p>
         <div class="range">
-          <output id="sevOut" class="bubble">50%</output>
-          <input type="range" id="sev" min="0" max="100" value="50" aria-label="How disruptive, from mild to severe">
+          <input type="range" id="sev" min="0" max="100" step="25" value="50" aria-label="How disruptive, from mild to severe">
+          <div class="ticks" aria-hidden="true"><span style="--k:0">0</span><span style="--k:.25">25</span><span style="--k:.5">50</span><span style="--k:.75">75</span><span style="--k:1">100</span></div>
           <div class="ends"><span>Mild</span><span>Severe</span></div>
         </div>
+        <p class="q">Why did you rate it this way?</p>
+        <textarea id="why" class="why" placeholder="Because…" aria-label="Why did you rate it this way?"></textarea>
       </div>
 
       <!-- For signal cards -->
@@ -66,21 +69,21 @@
       <p class="saved" id="saved">Saved ✓</p>
 
       <div class="actions">
-        <button class="btn pink" id="toStory">Tell your story</button>
+        <button class="btn pink" id="toStory">Share an experience</button>
         <button class="btn" id="another">Go to another card</button>
       </div>
     </article>
   </div>
 </section>
 
-<!-- 3. Tell your story: pop-up box on the case page -->
+<!-- 3. Share an experience: pop-up box on the case page -->
 <div class="overlay hide" id="storyBox">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
     <button class="close" id="closeStory" aria-label="Close">×</button>
-    <h3 id="storyTitle">Tell your story</h3>
-    <p class="hint" id="storyHint">Did this card remind you of an interruption of your own? Write it down here.</p>
+    <h3 id="storyTitle">Share an experience</h3>
+    <p class="hint" id="storyHint">Has something like this happened to you, or have you seen it happen to someone else? Tell us about it.</p>
     <div class="composer">
-      <textarea id="text" placeholder="Type your story…" aria-label="Your story"></textarea>
+      <textarea id="text" placeholder="Type your experience…" aria-label="Your experience"></textarea>
       <!-- Signal cards only: a small square inside the box to add a photo -->
       <div class="tiles hide" id="photoBox">
         <label class="tile add" id="pick" title="Add a photo">

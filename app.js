@@ -8,11 +8,11 @@
   // Wording for the pop-up box: story cards vs. signal cards
   var WORDS = {
     story: {
-      button: 'Tell your story',
-      hint: 'Did this card remind you of an interruption of your own? Write it down here.',
-      placeholder: 'Type your story…',
-      label: 'Your story',
-      thanks: 'Thanks for sharing! Your story is saved.'
+      button: 'Share an experience',
+      hint: 'Has something like this happened to you, or have you seen it happen to someone else? Tell us about it.',
+      placeholder: 'Type your experience…',
+      label: 'Your experience',
+      thanks: 'Thanks for sharing! Your experience is saved.'
     },
     signal: {
       button: 'Share your signal',
@@ -41,6 +41,7 @@
       card: visit.card,
       goodBad: visit.goodBad,
       severity: visit.severity,
+      why: visit.why,
       signal: visit.signal,
       story: visit.story
     };
@@ -65,7 +66,7 @@
   function openCard(n) {
     var c = CARDS[n];
     if (!c) return false;
-    visit = { id: newId(), card: n, goodBad: null, severity: null, signal: null, story: null };
+    visit = { id: newId(), card: n, goodBad: null, severity: null, why: null, signal: null, story: null };
     // New card = fresh story box
     $('text').value = '';
     $('sent').textContent = '';
@@ -103,13 +104,12 @@
     $('voteInt').classList.toggle('hide', c.signal);
     $('voteSig').classList.toggle('hide', !c.signal);
     document.querySelectorAll('.opt').forEach(function (b) { b.classList.remove('on'); });
+    $('gb').value = 50;
     $('sev').value = 50;
-    setBubble();
-    $('sevOut').classList.remove('on');
+    $('why').value = '';
     $('saved').classList.remove('on');
 
     show('case');
-    setBubble(); // position the % label now that the slider is visible
     return true;
   }
 
@@ -134,25 +134,27 @@
       flashSaved();
     });
   }
-  bindChoice('goodBad', 'goodBad');
   bindChoice('sigWorks', 'signal');
 
-  // Severity slider: live % above the thumb, saved when released
-  function setBubble() {
-    var s = $('sev'), out = $('sevOut');
-    var val = +s.value;
-    out.textContent = val + '%';
-    var thumb = 26;
-    var x = (val / 100) * (s.offsetWidth - thumb) + thumb / 2;
-    out.style.left = x + 'px';
+  // Sliders: 5 levels (0, 25, 50, 75, 100), saved when released
+  function bindSlider(id, field) {
+    $(id).addEventListener('change', function () {
+      visit[field] = +$(id).value;
+      send();
+      flashSaved();
+    });
   }
-  $('sev').addEventListener('input', function () { setBubble(); $('sevOut').classList.add('on'); });
-  $('sev').addEventListener('change', function () {
-    visit.severity = +$('sev').value;
+  bindSlider('gb', 'goodBad');
+  bindSlider('sev', 'severity');
+
+  // Why did you rate it this way? Saved when the visitor leaves the box
+  $('why').addEventListener('change', function () {
+    var t = $('why').value.trim();
+    if (t === (visit.why || '')) return;
+    visit.why = t || null;
     send();
     flashSaved();
   });
-  window.addEventListener('resize', setBubble);
 
   /* ---------- Navigation ---------- */
   function goHome() {

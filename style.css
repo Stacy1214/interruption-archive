@@ -64,7 +64,10 @@ h3{font-size:clamp(28px,3.4vw,36px)}
 .opt.on{background:var(--yellow);box-shadow:3px 3px 0 var(--ink)}
 
 /* Severity slider with live percentage above the thumb */
-.range{position:relative;padding-top:40px}
+.range{position:relative;padding-top:4px;margin-bottom:18px}
+.ticks{position:relative;height:22px;font-size:15px;opacity:.7}
+.ticks span{position:absolute;left:calc(14px + (100% - 28px) * var(--k));transform:translateX(-50%)}
+.why{width:100%;min-height:90px;resize:vertical;border:2.5px solid var(--ink);border-radius:12px;background:var(--paper);padding:12px;font-size:18px;margin-top:8px}
 .bubble{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--cream);border-radius:8px;padding:0 10px;font-size:19px;line-height:30px;white-space:nowrap;pointer-events:none;opacity:.45;transition:opacity .2s}
 .bubble.on{opacity:1}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-bottom:0;border-top-color:var(--ink)}
